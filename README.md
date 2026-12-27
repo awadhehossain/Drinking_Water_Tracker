@@ -1,5 +1,7 @@
 # পানি · Pani
 
+**Live: [pani-water-tracker.vercel.app](https://pani-water-tracker.vercel.app)**
+
 A daily water tracker in Bangla and English. A man sits at a carved wooden table with a glass of water. You choose how much is in it and press **Drink**, and he picks it up and drinks while your goals fill.
 
 ![The Today screen: goals on the left, the man at his table in the middle, the controls on the right](./docs/today.jpg)

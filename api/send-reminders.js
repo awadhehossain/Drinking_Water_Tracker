@@ -11,7 +11,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { FieldValue, getFirestore } from 'firebase-admin/firestore'
-import webpush from 'web-push'
+import { sendNotification, setVapidDetails } from 'web-push'
 import { decide, isPushHost } from '../shared/reminders.js'
 
 const TEXT = {
@@ -67,14 +67,14 @@ export default async function handler(req, res) {
 
   try {
     if (!getApps().length) initializeApp({ credential: cert(JSON.parse(FIREBASE_SERVICE_ACCOUNT)) })
-    webpush.setVapidDetails(VAPID_SUBJECT, VITE_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY)
+    setVapidDetails(VAPID_SUBJECT, VITE_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY)
     const db = getFirestore()
     const now = Date.now()
     const due = await db.collection('reminders').where('nextAt', '<=', now).orderBy('nextAt').limit(BATCH).get()
     let sent = 0
     const results = await Promise.allSettled(
       due.docs.map(async (d) => {
-        const r = await handleDoc(d.data(), now, (sub, text) => webpush.sendNotification(sub, text, { TTL: 1800 }))
+        const r = await handleDoc(d.data(), now, (sub, text) => sendNotification(sub, text, { TTL: 1800 }))
         sent += r.sent
         const removals = Object.fromEntries((r.gone ?? []).map((id) => [`subs.${id}`, FieldValue.delete()]))
         await d.ref.update({ ...r.update, ...removals })
